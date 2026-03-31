@@ -2,11 +2,14 @@
 
 namespace App\Commands\CompressCommand;
 
+use App\Commands\Traits\HasIntro;
 use Illuminate\Console\Scheduling\Schedule;
 use LaravelZero\Framework\Commands\Command;
 
 class GenerateExcludesFileCommand extends Command
 {
+    use HasIntro;
+
     /**
      * The name and signature of the console command.
      *
@@ -28,6 +31,8 @@ class GenerateExcludesFileCommand extends Command
      */
     public function handle()
     {
+        $this->intro();
+
         $path = $this->argument('path') ?? getcwd();
 
         // lookup if .prodtools_compress_excludes exists

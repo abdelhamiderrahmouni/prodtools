@@ -2,12 +2,14 @@
 
 namespace App\Commands;
 
+use App\Commands\Traits\HasIntro;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 class GetRandomImages extends Command
 {
+    use HasIntro;
     /**
      * The name and signature of the console command.
      *
@@ -32,8 +34,10 @@ class GetRandomImages extends Command
     /**
      * Execute the console command.
      */
+
     public function handle()
     {
+        $this->intro();
         // Use an empty string to get random images
         // We could fine-tune with search terms, examples: 'nature', 'people', 'city', 'abstract', 'food', 'sports', 'technics', 'transport', 'animals'
         // This needs some deeper research to get the best results

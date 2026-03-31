@@ -2,12 +2,17 @@
 
 namespace App\Commands;
 
+use App\Commands\Traits\EnsureCommandIsRunningInALaravelDirectory;
+use App\Commands\Traits\HasIntro;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 
 class TranslationAddCommand extends Command
 {
+    use EnsureCommandIsRunningInALaravelDirectory;
+    use HasIntro;
+
     /**
      * The name and signature of the console command.
      *
@@ -26,18 +31,17 @@ class TranslationAddCommand extends Command
      * Execute the console command.
      * @throws \JsonException
      */
+
     public function handle(): void
     {
+        $this->intro();
+
         $key = $this->argument('key');
         $sourceLang = $this->argument('lang');
 
-        $currentDir = getcwd();
+        $this->ensureCurrentWorkingDirectoryIsLaravelProject();
 
-        // check if the command is run in a laravel application
-        if (!file_exists($currentDir . '/artisan')) {
-            $this->error('This command must be run from the root of a Laravel application.');
-            return;
-        }
+        $currentDir = getcwd();
 
         // Get the value in the source language
         $sourceValue = $this->ask("Enter the value for '{$key}' in {$sourceLang}", $key);

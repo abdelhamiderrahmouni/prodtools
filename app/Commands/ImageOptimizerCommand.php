@@ -2,6 +2,7 @@
 
 namespace App\Commands;
 
+use App\Commands\Traits\HasIntro;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\File;
 use LaravelZero\Framework\Commands\Command;
@@ -10,6 +11,7 @@ use Symfony\Component\Finder\Finder;
 
 class ImageOptimizerCommand extends Command
 {
+    use HasIntro;
     protected $signature = 'images:optimize
                             {path? : The path to the assets folder. Default is in config file (public/assets).}
                             {--keep : Keep the original images after optimization.}
@@ -24,8 +26,10 @@ class ImageOptimizerCommand extends Command
 
     protected bool $keepOriginal = false;
 
+
     public function handle(): int
     {
+        $this->intro();
         $this->assetsDir = $this->argument('path') ?? config('image-optimizer-command.assets_path');
 
         $this->keepOriginal = $this->option('keep');

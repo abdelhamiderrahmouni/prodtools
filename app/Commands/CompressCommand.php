@@ -2,6 +2,7 @@
 
 namespace App\Commands;
 
+use App\Commands\Traits\HasIntro;
 use Illuminate\Console\Scheduling\Schedule;
 use LaravelZero\Framework\Commands\Command;
 use ZipArchive;
@@ -10,6 +11,7 @@ use Symfony\Component\Finder\Finder;
 
 class CompressCommand extends Command
 {
+    use HasIntro;
     protected $signature = 'compress {path? : The path to the folder to compress}
                                      {--exclude=* : Directories and files to exclude from the zip}
                                      {--include=* : Directories and files to make sure they are included in the zip}
@@ -29,8 +31,10 @@ class CompressCommand extends Command
     private ?string $outputFileName = null;
     private const DEFAULT_CHUNK_SIZE = 2048; // 2GB default chunk size
 
+
     public function handle()
     {
+        $this->intro();
         if ($this->option('generate')) {
             $this->call('compress:generate-excludes-file', ['path' => $this->argument('path')]);
             return;

@@ -2,12 +2,14 @@
 
 namespace App\Commands;
 
+use App\Commands\Traits\HasIntro;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 
 class TranslateCommand extends Command
 {
+    use HasIntro;
     protected string $from = '';
     protected array $targets = [];
     protected string|null $specificFile = null;
@@ -21,8 +23,11 @@ class TranslateCommand extends Command
                             {--lang-dir|dir=lang : The directory where the language files are stored}';
     protected $description = 'Translate language files from one language to another using Google Translate';
 
+
     public function handle()
     {
+        $this->intro();
+
         $this->from = $this->argument('from');
         $this->targets = $this->argument('to');
         $this->specificFile = $this->option('file');

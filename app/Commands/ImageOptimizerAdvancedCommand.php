@@ -2,6 +2,7 @@
 
 namespace App\Commands;
 
+use App\Commands\Traits\HasIntro;
 use Illuminate\Console\Scheduling\Schedule;
 use LaravelZero\Framework\Commands\Command;
 use Illuminate\Support\Facades\File;
@@ -10,6 +11,7 @@ use Intervention\Image\ImageManager;
 
 class ImageOptimizerAdvancedCommand extends Command
 {
+    use HasIntro;
     protected $signature = 'advanced-optimize:images {--vd|views-dir= : The directory of the views.}
                                                      {--ad|assets-root=* : The root directory of the assets.}
                                                      {--p|pattern= : The pattern to match image paths.}
@@ -31,8 +33,10 @@ class ImageOptimizerAdvancedCommand extends Command
         $this->imageManager = new ImageManager(new Driver()); // or 'imagick'
     }
 
+
     public function handle()
     {
+        $this->intro();
         // Define the directories to scan for views
         $this->viewsDir = $this->option('views-dir') ?? [resource_path('views')];
 

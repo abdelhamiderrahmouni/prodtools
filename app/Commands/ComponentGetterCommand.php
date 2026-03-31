@@ -2,11 +2,13 @@
 
 namespace App\Commands;
 
+use App\Commands\Traits\HasIntro;
 use Illuminate\Console\Scheduling\Schedule;
 use LaravelZero\Framework\Commands\Command;
 
 class ComponentGetterCommand extends Command
 {
+    use HasIntro;
     /**
      * The name and signature of the console command.
      *
@@ -25,8 +27,10 @@ class ComponentGetterCommand extends Command
     /**
      * Execute the console command.
      */
+
     public function handle()
     {
+        $this->intro();
         //
     }
 

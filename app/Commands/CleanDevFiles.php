@@ -2,10 +2,12 @@
 
 namespace App\Commands;
 
+use App\Commands\Traits\HasIntro;
 use Illuminate\Console\Command;
 
 class CleanDevFiles extends Command
 {
+    use HasIntro;
     /**
      * The name and signature of the console command.
      *
@@ -23,8 +25,10 @@ class CleanDevFiles extends Command
     /**
      * Execute the console command.
      */
+
     public function handle()
     {
+        $this->intro();
         $this->info('Cleaning up development files...');
 
         // get current working directory
@@ -44,14 +48,18 @@ class CleanDevFiles extends Command
         ];
 
         $totalDeleted = 0;
+        $totalSpaceSaved = 0;
 
         foreach ($pathsToClean as $type => $path) {
-            $count = $this->cleanFiles($path);
-            $this->info("Deleted {$count} {$type} files");
-            $totalDeleted += $count;
+            $result = $this->cleanFiles($path);
+            $this->info("* Deleted {$result['count']} {$type} files ({$this->formatBytes($result['size'])})");
+            $totalDeleted += $result['count'];
+            $totalSpaceSaved += $result['size'];
         }
 
+        $this->newLine();
         $this->info("Total files cleaned: {$totalDeleted}");
+        $this->info("Total space saved: {$this->formatBytes($totalSpaceSaved)}");
         $this->info('Development files cleaned successfully.');
     }
 
@@ -59,20 +67,40 @@ class CleanDevFiles extends Command
      * Clean files matching the given pattern, preserving .gitignore
      *
      * @param string $pattern
-     * @return int Number of files deleted
+     * @return array ['count' => int, 'size' => int] Number of files deleted and total size
      */
-    private function cleanFiles(string $pattern): int
+    private function cleanFiles(string $pattern): array
     {
         $count = 0;
+        $size = 0;
         $files = glob($pattern, GLOB_NOSORT);
 
         foreach ($files as $file) {
             if (is_file($file) && basename($file) !== '.gitignore') {
+                $size += filesize($file);
                 unlink($file);
                 $count++;
             }
         }
 
-        return $count;
+        return ['count' => $count, 'size' => $size];
+    }
+
+    /**
+     * Format bytes to human readable format
+     *
+     * @param int $bytes
+     * @return string
+     */
+    private function formatBytes(int $bytes): string
+    {
+        if ($bytes === 0) {
+            return '0 B';
+        }
+
+        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        $i = floor(log($bytes) / log(1024));
+
+        return round($bytes / pow(1024, $i), 2) . ' ' . $units[$i];
     }
 }
